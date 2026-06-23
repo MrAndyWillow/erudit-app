@@ -59,14 +59,13 @@
 
           useEffect(() => {
             setLoading(true);
-            fetch('https://raw.githubusercontent.com/danakt/russian-words/master/russian.txt')
+            // Загружаем специализированный словарь существительных (Им. падеж, ед. число)
+            fetch('https://raw.githubusercontent.com/Harrix/Russian-Nouns/main/dist/russian_nouns.txt')
               .then(response => {
-                if (!response.ok) throw new Error('Network response was not ok');
-                return response.arrayBuffer();
+                if (!response.ok) throw new Error('Network error');
+                return response.text();
               })
-              .then(buffer => {
-                const decoder = new TextDecoder('windows-1251');
-                const text = decoder.decode(buffer);
+              .then(text => {
                 const words = text.split('\n')
                   .map(w => w.trim().toLowerCase())
                   .filter(w => w.length > 1 && /^[а-яё]+$/.test(w));
@@ -74,22 +73,9 @@
                 setLoading(false);
               })
               .catch(err => {
-                fetch('https://raw.githubusercontent.com/Harrix/Russian-Nouns/main/dist/russian_nouns.txt')
-                  .then(response => {
-                    if (!response.ok) throw new Error('Network error');
-                    return response.text();
-                  })
-                  .then(text => {
-                    const words = text.split('\n').map(w => w.trim().toLowerCase()).filter(w => w.length > 1 && /^[а-яё]+$/.test(w));
-                    setDictionary(words);
-                    setError('Не удалось загрузить полный словарь. Загружен базовый (~75к слов).');
-                    setLoading(false);
-                  })
-                  .catch(err2 => {
-                     setDictionary(['кот', 'кит', 'ток', 'роток', 'котик', 'кошка', 'собака', 'эрудит', 'игра', 'буква', 'слово', 'очки']);
-                     setError('Не удалось загрузить словари. Включен демо-режим.');
-                     setLoading(false);
-                  });
+                 setDictionary(['кот', 'кит', 'ток', 'роток', 'котик', 'кошка', 'собака', 'эрудит', 'игра', 'буква', 'слово', 'очки']);
+                 setError('Не удалось загрузить словари. Включен демо-режим.');
+                 setLoading(false);
               });
           }, []);
 
@@ -336,12 +322,18 @@
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                               {results.slice(0, visibleCount).map((item, index) => (
                                 <div key={`${item.word}-${index}`} className="flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-800/50">
-                                  <div className="flex flex-wrap max-w-[75%]">
+                                  <div className="flex flex-wrap max-w-[65%]">
                                     {item.tiles.map((tile, i) => <ScrabbleTile key={i} char={tile.char} isJoker={tile.isJoker} />)}
                                   </div>
-                                  <div className="flex flex-col items-end min-w-[3rem]">
-                                    <span className="text-lg font-bold text-white">{item.points}</span>
-                                    <span className="text-[10px] uppercase font-semibold text-slate-500 tracking-wider">Очков</span>
+                                  <div className="flex items-center space-x-3 sm:space-x-4 min-w-[5rem] justify-end">
+                                    <div className="flex flex-col items-center">
+                                      <span className="text-lg font-bold text-slate-300">{item.length}</span>
+                                      <span className="text-[10px] uppercase font-semibold text-slate-500 tracking-wider">Букв</span>
+                                    </div>
+                                    <div className="flex flex-col items-center">
+                                      <span className="text-lg font-bold text-blue-400">{item.points}</span>
+                                      <span className="text-[10px] uppercase font-semibold text-blue-500/70 tracking-wider">Очков</span>
+                                    </div>
                                   </div>
                                 </div>
                               ))}
